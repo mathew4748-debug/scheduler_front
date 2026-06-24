@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>AI 스케줄러</title>
+  <link rel="icon" type="image/png" href="public/logo.png" />
+  <link rel="stylesheet" href="src/css/style.css" />
+  <link rel="stylesheet" href="src/css/calendar.css" />
+  <link rel="stylesheet" href="src/css/policy.css" />
+</head>
+<body>
+
+  <!-- ── 채팅 페이지 ──────────────────────────── -->
+  <div id="chatPage">
+
+    <!-- 채팅 메시지가 쌓이는 영역 -->
+    <div id="chat"></div>
+
+    <!-- 하단 입력 바 -->
+    <div id="inputArea">
+      <textarea
+        id="userInput"
+        placeholder="내일 오후 3시부터 4시까지 팀 회의 일정 잡아줘"
+        rows="1"
+      ></textarea>
+      <button id="sendButton" aria-label="전송">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 스크롤 하단 이동 FAB -->
+    <button id="scrollToBottomBtn" aria-label="최신 메시지로 이동">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z"/>
+      </svg>
+    </button>
+
+    <!-- [바텀시트] 일정 저장 확인 (채팅) -->
+    <div id="chatConfirmDim" class="bsDim hidden"></div>
+    <div id="chatConfirmSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3 id="chatConfirmTitle">일정이 추가됐어요</h3>
+      </div>
+      <div id="chatConfirmInfo" class="confirmScheduleInfo"></div>
+      <div class="formGroup">
+        <label class="formLabel">카드 색상 선택</label>
+        <div id="chatColorPicker" class="colorSwatchRow"></div>
+      </div>
+      <div class="bsActions">
+        <button id="chatConfirmSaveBtn" class="bsBtn btnPrimary">확인</button>
+        <button id="chatConfirmDeleteBtn" class="bsBtn btnDanger">일정 삭제</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 채팅 일정 삭제 확인 -->
+    <div id="chatDeleteDim" class="bsDim hidden"></div>
+    <div id="chatDeleteSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <p class="bsMessage">"<span id="chatDeleteTargetName"></span>" 일정을 삭제할까요?</p>
+      <div class="bsActions">
+        <button id="chatDeleteConfirmBtn" class="bsBtn btnDanger">삭제하기</button>
+        <button id="chatDeleteCancelBtn" class="bsBtn btnSecondary">취소</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 일정 대체 확인 -->
+    <div id="chatReplaceDim" class="bsDim hidden"></div>
+    <div id="chatReplaceSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3>일정이 겹쳐요</h3>
+      </div>
+      <p id="chatReplaceDesc" class="bsMessage"></p>
+      <div class="bsActions">
+        <button id="chatReplaceYesBtn" class="bsBtn btnDanger">기존 일정 대체하기</button>
+        <button id="chatReplaceNoBtn" class="bsBtn btnSecondary">기존 일정 유지하기</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 충돌 액션 선택 (status 2 / 3) -->
+    <div id="chatConflictDim" class="bsDim hidden"></div>
+    <div id="chatConflictSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3 id="chatConflictTitle">기존 일정을 어떻게 할까요?</h3>
+      </div>
+      <p id="chatConflictDesc" class="bsMessage"></p>
+      <div class="bsActions">
+        <button id="chatConflictPrimaryBtn" class="bsBtn btnDanger"></button>
+        <button id="chatConflictSecondaryBtn" class="bsBtn btnSecondary"></button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 처리 완료 알림 (신규 일정 없는 삭제/취소/재설정) -->
+    <div id="chatDoneDim" class="bsDim hidden"></div>
+    <div id="chatDoneSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3 id="chatDoneTitle">처리가 완료됐어요</h3>
+      </div>
+      <div id="chatDoneInfo" class="confirmScheduleInfo" style="display:none"></div>
+      <div class="bsActions">
+        <button id="chatDoneOkBtn" class="bsBtn btnPrimary">확인</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 시간 추천 확인 (status 4) -->
+    <div id="recommendDim" class="bsDim hidden"></div>
+    <div id="recommendSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3>다른 시간을 추천했어요</h3>
+      </div>
+      <p id="recommendDesc" class="bsMessage"></p>
+      <div class="bsActions">
+        <button id="recommendYesBtn" class="bsBtn btnPrimary">이 시간으로 추가하기</button>
+        <button id="recommendNoBtn" class="bsBtn btnSecondary">다른 시간 추천 받기</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 시간 입력 (status 5 / 6 / 7) -->
+    <div id="timeInputDim" class="bsDim hidden"></div>
+    <div id="timeInputSheet" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3>시간을 알려주세요</h3>
+      </div>
+
+      <div id="timeInputStartRow" class="formGroup hidden">
+        <label class="formLabel">시작 시간</label>
+        <div class="timePickerRow">
+          <input type="date" id="timeInputStartDate" class="formDateInput" />
+          <select id="timeInputStartHour" class="formTimeSelect"></select>
+          <select id="timeInputStartMinute" class="formTimeSelect"></select>
+        </div>
+      </div>
+
+      <div id="timeInputEndRow" class="formGroup hidden">
+        <label class="formLabel">종료 시간</label>
+        <div class="timePickerRow">
+          <input type="date" id="timeInputEndDate" class="formDateInput" />
+          <select id="timeInputEndHour" class="formTimeSelect"></select>
+          <select id="timeInputEndMinute" class="formTimeSelect"></select>
+        </div>
+      </div>
+
+      <div class="bsActions">
+        <button id="timeInputSubmitBtn" class="bsBtn btnPrimary">확인</button>
+      </div>
+    </div>
+
+  </div>
+  <!-- ── /채팅 페이지 ──────────────────────────── -->
+
+  <!-- ── 캘린더 페이지 ────────────────────────── -->
+  <div id="calendarPage" class="page-hidden">
+
+    <!-- 월 이동 영역 -->
+    <section id="calendarToolbar">
+      <div class="toolbarRow">
+        <button id="prevMonthButton" class="iconButton" aria-label="이전 달">‹</button>
+        <div id="monthLabel"></div>
+        <button id="nextMonthButton" class="iconButton" aria-label="다음 달">›</button>
+        <button id="todayButton">오늘</button>
+      </div>
+      <div id="selectedDateLabel" class="selectedDateChip"></div>
+    </section>
+
+    <!-- 날짜 선택 팝오버 -->
+    <div id="dpDim" class="dpDim hidden"></div>
+    <div id="dpPopover" class="dpPopover hidden">
+      <div class="dpHeader">
+        <button id="dpPrev" class="dpNavBtn" aria-label="이전 달">‹</button>
+        <span id="dpMonthLabel" class="dpMonthLabel"></span>
+        <button id="dpNext" class="dpNavBtn" aria-label="다음 달">›</button>
+      </div>
+      <div class="dpWeekRow">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div id="dpGrid" class="dpGrid"></div>
+    </div>
+
+    <!-- 달력 본문 -->
+    <section id="calendarSection">
+      <div id="weekHeader">
+        <div>일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div>토</div>
+      </div>
+      <div id="calendarGrid"></div>
+    </section>
+
+    <!-- 인앱 광고 배너 -->
+    <div id="adBanner"></div>
+
+    <!-- 선택 날짜 일정 목록 -->
+    <section id="schedulePanel">
+      <div class="panelHeader">
+        <h2 id="selectedDateTitle">선택한 날짜 일정</h2>
+        <div class="panelActions">
+          <button id="addScheduleBtn" aria-label="새 일정 만들기">+ 새 일정 만들기</button>
+          <button id="refreshButton" aria-label="일정 새로고침">새로고침</button>
+        </div>
+      </div>
+      <div id="scheduleList"></div>
+      <div class="policyLink">
+        <a href="#" class="policyAnchor">개인정보처리방침</a>
+      </div>
+    </section>
+
+    <!-- [바텀시트] 일정 추가/수정 폼 -->
+    <div id="formDim" class="bsDim hidden"></div>
+    <div id="scheduleFormOverlay" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <div class="bsHeader">
+        <h3 id="modalTitle">일정 추가</h3>
+        <button id="modalCloseBtn" class="bsCloseBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="scheduleForm">
+        <div class="formGroup">
+          <label class="formLabel" for="formTitle">제목 *</label>
+          <input type="text" id="formTitle" class="formInput" placeholder="일정 제목을 입력해 주세요" maxlength="100" />
+        </div>
+
+        <div class="formGroup">
+          <label class="formLabel" for="formContent">내용</label>
+          <textarea id="formContent" class="formTextarea" placeholder="내용을 입력해 주세요 (선택)" rows="2"></textarea>
+        </div>
+
+        <div class="formGroup">
+          <label class="formLabel">카드 색상</label>
+          <div id="calColorPicker" class="colorSwatchRow"></div>
+        </div>
+
+        <div class="formGroup">
+          <label class="formLabel">시작 시간</label>
+          <div class="timePickerRow">
+            <input type="date" id="formStartDate" class="formDateInput" />
+            <select id="formStartHour" class="formTimeSelect"></select>
+            <select id="formStartMinute" class="formTimeSelect"></select>
+          </div>
+        </div>
+
+        <div class="formGroup">
+          <label class="formLabel">종료 시간</label>
+          <div class="timePickerRow">
+            <input type="date" id="formEndDate" class="formDateInput" />
+            <select id="formEndHour" class="formTimeSelect"></select>
+            <select id="formEndMinute" class="formTimeSelect"></select>
+          </div>
+        </div>
+
+        <p id="formError" class="formError hidden"></p>
+
+        <div class="formActions">
+          <button type="button" id="formCancelBtn" class="btnSecondary">취소</button>
+          <button type="submit" id="formSubmitBtn" class="btnPrimary">추가하기</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- [바텀시트] 시간 충돌 확인 -->
+    <div id="conflictDim" class="bsDim hidden"></div>
+    <div id="conflictOverlay" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <p id="conflictMessage" class="bsMessage"></p>
+      <div class="bsActions">
+        <button id="conflictReplaceBtn" class="btnDanger bsBtn">대체하기</button>
+        <button id="conflictKeepBtn" class="btnSecondary bsBtn">기존 일정 유지하기</button>
+      </div>
+    </div>
+
+    <!-- [바텀시트] 일정 삭제 확인 -->
+    <div id="deleteDim" class="bsDim hidden"></div>
+    <div id="deleteConfirmOverlay" class="bsSheet hidden">
+      <div class="bsHandle"></div>
+      <p class="bsMessage">"<span id="deleteTargetName"></span>" 일정을 삭제할까요?</p>
+      <div class="bsActions">
+        <button id="deleteConfirmBtn" class="btnDanger bsBtn">삭제하기</button>
+        <button id="deleteCancelBtn" class="btnSecondary bsBtn">취소</button>
+      </div>
+    </div>
+
+  </div>
+  <!-- ── /캘린더 페이지 ────────────────────────── -->
+
+  <!-- ── 개인정보처리방침 페이지 ────────────────── -->
+  <div id="policyPage" class="page-hidden">
+
+    <header id="policyTopBar">
+      <div class="topTitle">
+        <strong>약관 및 개인정보</strong>
+        <span>AI 비서 캘리</span>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h1>AI 비서 캘리 약관 및 개인정보 처리방침</h1>
+        <p class="date">시행일: [서비스 출시일]</p>
+        <p>
+          본 문서는 AI 비서 캘리 서비스 이용약관, 개인정보 수집·이용 동의를 안내하기 위한 문서입니다.
+        </p>
+      </section>
+      <nav class="toc">
+        <h2>목차</h2>
+        <a href="#terms">1. 서비스 이용약관</a>
+        <a href="#privacy">2. 개인정보 수집·이용 동의</a>
+      </nav>
+
+      <section id="terms">
+        <h2>1. 서비스 이용약관</h2>
+
+        <h3>제1조 목적</h3>
+        <p>
+          본 약관은 AI 비서 캘리 서비스를 제공하는
+          <span class="placeholder">앱토리</span>
+          이하 "회사"와 서비스를 이용하는 이용자 간의 권리, 의무 및 책임사항을 규정함을 목적으로 합니다.
+        </p>
+
+        <h3>제2조 서비스의 내용</h3>
+        <p>
+          회사는 이용자가 입력한 일정 관련 내용을 바탕으로 일정 정보를 정리하고,
+          저장된 일정을 캘린더 형태로 확인할 수 있는 기능을 제공합니다.
+        </p>
+        <p>
+          서비스는 인공지능 또는 자동화된 일정 분석 기능을 포함할 수 있으며,
+          분석 결과는 이용자의 입력 내용, 서버 상태, 시스템 환경에 따라 달라질 수 있습니다.
+        </p>
+
+        <h3>제3조 이용자의 의무</h3>
+        <p>이용자는 다음 행위를 해서는 안 됩니다.</p>
+        <ol>
+          <li>타인의 정보를 무단으로 입력하거나 사용하는 행위</li>
+          <li>허위 정보를 입력하여 서비스를 부정하게 이용하는 행위</li>
+          <li>서비스의 정상적인 운영을 방해하는 행위</li>
+          <li>법령 또는 공서양속에 위반되는 내용을 입력하는 행위</li>
+          <li>회사의 서버, 네트워크 또는 보안 기능을 침해하거나 우회하려는 행위</li>
+        </ol>
+
+        <h3>제4조 서비스의 변경 및 중단</h3>
+        <p>
+          회사는 서비스 개선, 점검, 장애 대응, 운영상 필요에 따라 서비스의 전부 또는 일부를
+          변경하거나 일시적으로 중단할 수 있습니다.
+        </p>
+        <p>
+          회사는 서비스 중단이 발생하는 경우 가능한 범위에서 사전에 안내합니다.
+          다만, 긴급한 장애나 보안 사고 등 부득이한 사유가 있는 경우 사후에 안내할 수 있습니다.
+        </p>
+
+        <h3>제5조 일정 정보의 관리</h3>
+        <p>
+          이용자가 입력한 일정 정보는 서비스 제공을 위해 저장 및 처리될 수 있습니다.
+          이용자는 중요한 일정의 경우 서비스 외 별도의 방법으로도 확인 및 관리할 책임이 있습니다.
+        </p>
+        <p>
+          회사는 서비스 오류, 네트워크 장애, 이용자의 입력 오류 등으로 인해 일정 정보가
+          정확하게 저장 또는 표시되지 않을 가능성이 있음을 안내합니다.
+        </p>
+
+        <h3>제6조 지식재산권</h3>
+        <p>
+          서비스 화면, 디자인, 소스코드, 로고 등 회사가 제작한 콘텐츠의 권리는 회사에 귀속됩니다.
+          이용자는 회사의 사전 동의 없이 이를 복제, 배포, 수정, 판매할 수 없습니다.
+        </p>
+
+        <h3>제7조 책임의 제한</h3>
+        <p>
+          회사는 천재지변, 네트워크 장애, 서버 장애, 외부 플랫폼 장애 등 회사의 합리적인 통제를
+          벗어난 사유로 발생한 손해에 대해 책임을 지지 않습니다.
+        </p>
+        <p>
+          회사는 이용자가 입력한 정보의 정확성, 적법성, 최신성에 대해 책임을 지지 않습니다.
+        </p>
+
+        <h3>제8조 유료 서비스</h3>
+        <p>
+          현재 서비스는 무료로 제공됩니다. 향후 유료 기능이 도입될 경우,
+          결제 조건, 환불 기준, 이용 기간 등을 별도 약관 또는 화면을 통해 안내합니다.
+        </p>
+
+        <h3>제9조 약관의 변경</h3>
+        <p>
+          회사는 관련 법령을 위반하지 않는 범위에서 본 약관을 변경할 수 있습니다.
+          약관이 변경되는 경우 시행일 및 변경 내용을 서비스 화면 또는 별도 공지 방식으로 안내합니다.
+        </p>
+
+        <h3>제10조 문의</h3>
+        <ul>
+          <li>회사명: <span class="placeholder">앱토리</span></li>
+          <li>대표자: <span class="placeholder">김동현</span></li>
+          <li>이메일: <span class="placeholder">mathew4748@gmail.com</span></li>
+        </ul>
+      </section>
+
+      <section id="privacy">
+        <h2>2. 개인정보 수집·이용 동의</h2>
+
+        <p>
+          회사는 AI 비서 캘리 서비스 제공을 위해 아래와 같이 개인정보를 수집·이용합니다.
+        </p>
+
+        <h3>제1조 수집·이용 항목</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>수집 항목</th>
+              <th>이용 목적</th>
+              <th>보유 및 이용 기간</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>필수</td>
+              <td>토스 로그인 연동 식별자, 서비스 이용자 식별값</td>
+              <td>회원 식별, 서비스 이용 관리, 일정 데이터 연결</td>
+              <td>회원 탈퇴 시까지 또는 서비스 종료 시까지</td>
+            </tr>
+            <tr>
+              <td>필수</td>
+              <td>이용자가 입력한 일정 제목, 일정 내용, 시작 시간, 종료 시간</td>
+              <td>일정 생성, 일정 조회, 캘린더 표시, 일정 충돌 확인</td>
+              <td>회원 탈퇴 시까지 또는 이용자가 일정을 삭제할 때까지</td>
+            </tr>
+            <tr>
+              <td>자동 수집</td>
+              <td>서비스 이용 기록, 접속 일시, 오류 로그, 기기 및 브라우저 정보</td>
+              <td>서비스 안정화, 오류 분석, 보안 및 부정 이용 방지</td>
+              <td>수집일로부터 최대 1년</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>제2조 개인정보 이용 목적</h3>
+        <ol>
+          <li>서비스 이용자 식별 및 계정 관리</li>
+          <li>일정 등록, 조회, 수정, 삭제 등 일정 관리 기능 제공</li>
+          <li>AI 기반 일정 분석 및 응답 제공</li>
+          <li>서비스 오류 확인 및 품질 개선</li>
+          <li>부정 이용 방지 및 보안 관리</li>
+        </ol>
+
+        <h3>제3조 개인정보 보유 및 이용 기간</h3>
+        <p>
+          회사는 개인정보 수집·이용 목적이 달성되거나 이용자가 탈퇴를 요청한 경우
+          지체 없이 해당 개인정보를 파기합니다.
+        </p>
+        <p>
+          다만, 관련 법령에 따라 보관이 필요한 정보는 해당 법령에서 정한 기간 동안 보관할 수 있습니다.
+        </p>
+
+        <h3>제4조 동의 거부권 및 불이익</h3>
+        <p>
+          이용자는 개인정보 수집·이용에 대한 동의를 거부할 권리가 있습니다.
+          다만, 필수 항목에 대한 동의를 거부할 경우 AI 비서 캘리 서비스 이용이 제한될 수 있습니다.
+        </p>
+
+        <h3>제5조 개인정보 처리 위탁</h3>
+        <p>
+          회사는 서비스 제공을 위해 서버 운영, 데이터 저장, 서비스 유지보수 업무를 외부 인프라 또는
+          협력 업체에 위탁할 수 있습니다.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>수탁자</th>
+              <th>위탁 업무</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="placeholder">Oracle Corporation</span></td>
+              <td>서비스 서버 및 데이터 저장 인프라 제공</td>
+            </tr>
+            <tr>
+              <td><span class="placeholder">DeepInfra</span></td>
+              <td>LLM API 제공</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>제6조 개인정보 보호책임자</h3>
+        <ul>
+          <li>회사명: <span class="placeholder">앱토리</span></li>
+          <li>개인정보 보호책임자: <span class="placeholder">김동현</span></li>
+          <li>이메일: <span class="placeholder">mathew4748@gmail.com</span></li>
+        </ul>
+      </section>
+    </main>
+
+  </div>
+  <!-- ── /개인정보처리방침 페이지 ────────────────── -->
+
+  <!-- ── 공통 탭 바 ────────────────────────────── -->
+  <nav id="tabBar" aria-label="메뉴">
+    <button class="tabItem active" id="tabChat" aria-current="page" aria-label="채팅">
+      <svg class="tabIcon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+      </svg>
+      <span class="tabLabel">채팅</span>
+    </button>
+    <button class="tabItem" id="tabCalendar" aria-label="캘린더">
+      <svg class="tabIcon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M19 3h-1V1h-2v2H8V1H6v2H5C3.9 5 3 5.9 3 7v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H5V10h14v9zM7 12h5v5H7z"/>
+      </svg>
+      <span class="tabLabel">캘린더</span>
+    </button>
+  </nav>
+
+  <script type="module" src="src/js/app.js"></script>
+</body>
+</html>

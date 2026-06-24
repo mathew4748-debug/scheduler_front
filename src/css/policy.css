@@ -1,0 +1,169 @@
+:root {
+  --topbar-h: 64px;
+}
+
+#policyPage {
+  padding-top: var(--topbar-h);
+  min-height: 100vh;
+}
+
+#policyTopBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  z-index: 100;
+}
+
+#policyPage .topTitle {
+  display: flex;
+  flex-direction: column;
+}
+
+#policyPage .topTitle strong {
+  font-size: 18px;
+}
+
+#policyPage .topTitle span {
+  font-size: 12px;
+  color: var(--subtext);
+}
+
+#policyPage main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  line-height: 1.7;
+}
+
+#policyPage .notice {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+#policyPage .toc {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+#policyPage .toc h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+#policyPage .toc a {
+  display: block;
+  padding: 8px 0;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+#policyPage .toc a:hover {
+  text-decoration: underline;
+}
+
+#policyPage section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+#policyPage h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+#policyPage h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+#policyPage h3 {
+  margin: 22px 0 8px;
+  font-size: 17px;
+}
+
+#policyPage p {
+  margin: 8px 0;
+}
+
+#policyPage ol,
+#policyPage ul {
+  padding-left: 22px;
+}
+
+#policyPage li {
+  margin: 5px 0;
+}
+
+#policyPage table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+#policyPage th,
+#policyPage td {
+  border: 1px solid var(--line);
+  padding: 10px;
+  vertical-align: top;
+}
+
+#policyPage th {
+  background: #f9fafb;
+  font-weight: 700;
+}
+
+#policyPage .date {
+  color: var(--subtext);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+#policyPage .placeholder {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  #policyPage section {
+    padding: 18px;
+  }
+
+  #policyPage h1 {
+    font-size: 23px;
+  }
+
+  #policyPage h2 {
+    font-size: 20px;
+  }
+
+  #policyPage table {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,1003 @@
+:root {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --line: #e5e7eb;
+  --text: #111827;
+  --subtext: #6b7280;
+  --primary: #3182F6;
+  --primary-hover: #2563eb;
+  --danger: #dc2626;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --tabbar-h: 56px;
+  --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(var(--tabbar-space) + 8px);
+}
+
+.iconButton,
+#todayButton,
+#refreshButton {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+#todayButton,
+#refreshButton {
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iconButton {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+
+.iconButton:hover,
+#todayButton:hover,
+#refreshButton:hover {
+  background: #f9fafb;
+}
+
+.iconButton:active,
+#todayButton:active,
+#refreshButton:active {
+  transform: scale(0.98);
+}
+
+/* ================================================
+   날짜 선택 팝오버
+   ================================================ */
+
+.dpDim {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+.dpDim.hidden { display: none; }
+
+.dpPopover {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 201;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 16px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+}
+.dpPopover.hidden { display: none; }
+
+.dpHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dpMonthLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dpNavBtn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: background 0.15s;
+}
+.dpNavBtn:hover { background: #f3f4f6; }
+
+.dpWeekRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+.dpWeekRow span {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--subtext);
+  padding: 4px 0;
+}
+
+.dpGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dpDay {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text);
+  padding: 0;
+  transition: background 0.15s;
+}
+.dpDay:hover:not(.dpEmpty) { background: #f3f4f6; }
+.dpDay.dpToday { background: var(--primary); color: #fff; }
+.dpDay.dpSelected:not(.dpToday) {
+  background: rgba(49, 130, 246, 0.14);
+  color: var(--primary);
+}
+.dpDay.dpEmpty { cursor: default; }
+
+/* 툴바 */
+#calendarToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  padding: 12px 16px 8px;
+
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.selectedDateChip {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  background: rgba(49, 130, 246, 0.08);
+  padding: 3px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+#monthLabel {
+  min-width: 160px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* 캘린더 영역 */
+#calendarSection {
+  margin: 0 16px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+#weekHeader {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #f9fafb;
+  border-bottom: 1px solid var(--line);
+}
+
+#weekHeader div {
+  padding: 12px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--subtext);
+}
+
+#calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  min-height: 420px;
+}
+
+.dayCell {
+  height: 110px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 8px 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  overflow: hidden;
+}
+
+.dayCell:hover { background: #f9fafb; }
+.dayCell:nth-child(7n) { border-right: none; }
+.dayCell.muted { background: #fafafa; color: #b0b7c3; }
+
+.dayCell.selected {
+  background: rgba(49, 130, 246, 0.04);
+}
+
+.dayCell.selected .dayNumber:not(.today) {
+  background: rgba(49, 130, 246, 0.14);
+  color: var(--primary);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dayNumber.today {
+  background: var(--primary);
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dayNumber {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.dayEvents {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eventDot {
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: white;
+  /* 1줄 초과 시 말줄임표 처리 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.eventMore {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--subtext);
+  padding: 0 2px;
+}
+
+/* 인앱 광고 배너 */
+#adBanner {
+  margin: 0 16px 16px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+/* 일정 패널 */
+#schedulePanel {
+  margin: 0 16px 24px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+#scheduleList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.emptyState {
+  padding: 32px 18px;
+  border: 1.5px dashed #d1d5db;
+  border-radius: 14px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.emptyIcon {
+  color: #d1d5db;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+  color: var(--subtext);
+}
+
+.emptyAddBtn {
+  margin-top: 6px;
+  padding: 10px 20px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.emptyAddBtn:hover  { background: var(--primary-hover); }
+.emptyAddBtn:active { transform: scale(0.97); }
+
+.scheduleItem {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  padding: 14px;
+  background: #fff;
+}
+
+.scheduleTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scheduleTitle { font-size: 16px; font-weight: 700; }
+
+.scheduleTime {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-top: 3px;
+}
+
+.scheduleDesc {
+  font-size: 14px;
+  color: var(--subtext);
+  line-height: 1.5;
+}
+
+.panelActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#addScheduleBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+#addScheduleBtn:hover  { background: var(--primary-hover); }
+#addScheduleBtn:active { transform: scale(0.97); }
+
+.scheduleActions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.actionBtn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--line);
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.actionBtn:hover { background: #f3f4f6; }
+
+.actionBtnDelete {
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+.actionBtnDelete:hover { background: #fff1f2; }
+
+.scheduleTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* ================================================
+   스켈레톤 로딩
+   ================================================ */
+
+@keyframes shimmer {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+#calendarGrid.isLoading .dayNumber {
+  background: #e5e7eb;
+  color: transparent;
+  border-radius: 4px;
+  min-width: 16px;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+#calendarGrid.isLoading .dayEvents {
+  display: none;
+}
+
+/* ================================================
+   개인정보처리방침 링크
+   ================================================ */
+
+.policyLink {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.policyLink a {
+  font-size: 12px;
+  color: var(--subtext);
+  text-decoration: none;
+}
+
+.policyLink a:hover {
+  text-decoration: underline;
+}
+
+/* ================================================
+   바텀시트 공통 스타일
+   - 확인 다이얼로그 / 폼 모달 모두 사용
+   ================================================ */
+
+.bsDim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 400;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.bsDim.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bsSheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px));
+
+  box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.12);
+  z-index: 500;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(0);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.bsSheet.hidden {
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.bsHandle {
+  width: 36px;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  margin: 12px auto 20px;
+  flex-shrink: 0;
+}
+
+/* 폼 모달 헤더 (제목 + 닫기) */
+.bsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.bsHeader h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.bsCloseBtn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--subtext);
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+  transition: background 0.15s ease;
+}
+
+.bsCloseBtn:hover { background: #f3f4f6; }
+
+/* 확인 다이얼로그 메시지 */
+.bsMessage {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 0 0 24px;
+  word-break: keep-all;
+}
+
+/* 확인 다이얼로그 버튼 영역 */
+.bsActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bsBtn {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.bsBtn:active { transform: scale(0.98); }
+
+/* ================================================
+   폼 입력 스타일
+   ================================================ */
+
+.formGroup {
+  margin-bottom: 16px;
+}
+
+.formLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.formInput,
+.formTextarea,
+.formDateInput,
+.formTimeSelect {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s ease;
+  font-family: inherit;
+}
+
+.formInput:focus,
+.formTextarea:focus,
+.formDateInput:focus,
+.formTimeSelect:focus {
+  border-color: var(--primary);
+}
+
+.formTextarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.timePickerRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.formDateInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.formTimeSelect {
+  flex: 0 0 76px;
+  padding: 10px 6px;
+}
+
+.formError {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
+
+.formError.hidden { display: none; }
+
+/* ================================================
+   폼 내부 버튼 (제출/취소)
+   ================================================ */
+
+.formActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.formActions .btnPrimary,
+.formActions .btnSecondary,
+.formActions .btnDanger {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.formActions .btnPrimary:active,
+.formActions .btnSecondary:active,
+.formActions .btnDanger:active {
+  transform: scale(0.97);
+}
+
+.btnPrimary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btnPrimary:hover { background: var(--primary-hover); }
+
+.btnPrimary:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnSecondary {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+.btnSecondary:hover { background: #e5e7eb; }
+
+.btnDanger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btnDanger:hover { background: #b91c1c; }
+
+/* ================================================
+   탭 바 (토스 스타일)
+   ================================================ */
+
+#tabBar {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  display: flex;
+  align-items: center;
+
+  background: #ffffff;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+
+  z-index: 350;
+}
+
+.tabItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: var(--tabbar-h);
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #c2c2c2;
+
+  transition: color 0.15s ease;
+}
+
+.tabItem:active {
+  opacity: 0.5;
+}
+
+.tabItem.active {
+  color: #111827;
+}
+
+.tabIcon  { width: 22px; height: 22px; flex-shrink: 0; }
+.tabLabel { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* ================================================
+   토스트 알림
+   ================================================ */
+
+.appToast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 16px;
+  right: 16px;
+  z-index: 600;
+
+  padding: 12px 16px;
+  border-radius: 12px;
+
+  background: rgba(31, 41, 55, 0.95);
+  color: #fff;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  opacity: 1;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.appToast--hide { opacity: 0; }
+
+/* ================================================
+   반응형
+   ================================================ */
+
+/* ================================================
+   색상 스와치
+   ================================================ */
+
+.colorSwatchRow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.colorSwatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.colorSwatch:hover { transform: scale(1.1); }
+
+.colorSwatch.selected {
+  border-color: #111827;
+  transform: scale(1.15);
+}
+
+@media (max-width: 640px) {
+  .dayCell {
+    min-height: 82px;
+    padding: 6px 3px 5px;
+  }
+
+  .dayNumber {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .eventDot {
+    font-size: 10px;
+    padding: 3px 4px;
+    border-radius: 6px;
+    line-height: 1.3;
+    /* 모바일에서도 1줄 말줄임표 유지 */
+  }
+
+  .eventMore {
+    font-size: 10px;
+    text-align: center;
+  }
+
+  #monthLabel {
+    min-width: 120px;
+    font-size: 18px;
+  }
+
+  .panelHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================
+   튜토리얼 오버레이
+========================= */
+#tutorialOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: all;
+  background: transparent;
+}
+
+#tutorialSpotlight {
+  position: fixed;
+  z-index: 901;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+#tutorialTooltip {
+  position: fixed;
+  z-index: 902;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+#tutorialTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #111827;
+}
+
+#tutorialDesc {
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.6;
+  white-space: pre-line;
+  margin-bottom: 20px;
+}
+
+.tutorialActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+#tutorialSkipBtn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 14px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+#tutorialNextBtn {
+  background: #3182F6;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+#tutorialTooltip.arrowDown,
+#tutorialTooltip.arrowUp {
+  overflow: visible;
+}
+
+#tutorialTooltip.arrowDown::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-top-color: #fff;
+  border-bottom: none;
+}
+
+#tutorialTooltip.arrowUp::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-bottom-color: #fff;
+  border-top: none;
+}

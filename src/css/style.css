@@ -1,0 +1,860 @@
+/* =========================
+   전역 변수
+========================= */
+:root {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --line: #e5e7eb;
+  --text: #111827;
+  --subtext: #6b7280;
+  --primary: #3182F6;
+  --primary-hover: #2563eb;
+  --user-bg: #3182F6;
+  --bot-bg: #f2f3f6;
+
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  /* 탭 바 */
+  --tabbar-h: 56px;
+  --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+
+  /* 입력 바 */
+  --input-h: 76px;
+  --keyboard-h: 0px;
+  --input-bottom: calc(var(--tabbar-space) + 8px + var(--keyboard-h));
+
+  /* 채팅 영역 하단 = 입력 바 높이 + 입력 바 바텀 오프셋 */
+  --chat-bottom: calc(var(--input-h) + var(--input-bottom));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+html, body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* 채팅 페이지 활성 시 스크롤 잠금 */
+body.chat-active {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* 페이지 전환용 유틸리티 */
+.page-hidden {
+  display: none !important;
+}
+
+/* =========================
+   채팅 영역
+========================= */
+#chat {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  bottom: var(--chat-bottom);
+  left: 0;
+  right: 0;
+
+  overflow-y: auto;
+  /* 브라우저 자동 scroll anchoring 비활성화
+     position: fixed + flex 컨테이너 환경에서 overflow-anchor: auto가
+     신뢰할 수 없어서 JS에서 직접 scrollTop을 보정함 */
+  overflow-anchor: none;
+  /* GPU 레이어로 분리 → iOS WebKit의 대량 DOM 삽입 시 전체 리페인트 방지 */
+  transform: translateZ(0);
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 22px 16px 28px;
+  background: #ffffff;
+}
+
+/* =========================
+   메시지 공통 스타일
+========================= */
+.message {
+  max-width: min(78%, 620px);
+  word-break: break-word;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.user {
+  align-self: flex-end;
+
+  padding: 12px 15px;
+  border-radius: 18px 18px 6px 18px;
+
+  background: var(--user-bg);
+  color: white;
+}
+
+.bot {
+  align-self: flex-start;
+
+  padding: 12px 15px;
+  border-radius: 18px 18px 18px 6px;
+
+  background: var(--bot-bg);
+  color: var(--text);
+}
+
+.card {
+  margin-top: 8px;
+  padding: 12px 14px;
+
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* =========================
+   입력 바
+========================= */
+#inputArea {
+  position: fixed;
+  bottom: var(--input-bottom);
+  left: 0;
+  right: 0;
+
+  height: var(--input-h);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 16px;
+
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+
+  z-index: 300;
+}
+
+#userInput {
+  flex: 1;
+
+  min-height: 48px;
+  max-height: 140px;
+
+  padding: 12px 16px;
+
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f9fafb;
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+
+  font-family: inherit;
+
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+#userInput:focus {
+  border-color: #bfdbfe;
+  background: #ffffff;
+}
+
+#sendButton {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: var(--primary);
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+#sendButton:hover {
+  background: var(--primary-hover);
+}
+
+#sendButton:active {
+  transform: scale(0.98);
+}
+
+/* =========================
+   채팅창 스크롤바
+========================= */
+#chat::-webkit-scrollbar { width: 5px; }
+#chat::-webkit-scrollbar-track { background: transparent; }
+#chat::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+#chat::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+#chat { scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+
+/* =========================
+   날짜 구분선
+========================= */
+.dateSeparator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  margin: 12px 0;
+  flex-shrink: 0;
+  /* 브라우저 앵커 후보에서 제외
+     renderHistoryPage에서 중복 날짜 구분선을 remove()할 때
+     앵커가 삭제되면 overflow-anchor 보정이 실패하므로 .message만 앵커로 사용 */
+  overflow-anchor: none;
+}
+
+.dateSeparator::before,
+.dateSeparator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.dateSeparator span {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--subtext);
+  white-space: nowrap;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.allHistoryLoaded {
+  align-self: center;
+  font-size: 12px;
+  color: var(--subtext);
+  padding: 5px 14px;
+  background: #f3f4f6;
+  border-radius: 20px;
+  margin: 10px 0 4px;
+  flex-shrink: 0;
+  overflow-anchor: none;
+  animation: indicatorFadeIn 0.25s ease forwards;
+}
+
+@keyframes historyItemIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes indicatorFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.history-new {
+  animation: historyItemIn 0.18s ease forwards;
+}
+
+/* =========================
+   오류 메시지 + 재시도 버튼
+========================= */
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.retryBtn {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(49, 130, 246, 0.10);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.retryBtn:hover { background: rgba(49, 130, 246, 0.18); }
+
+/* =========================
+   일정 조율 선택 버튼
+========================= */
+.choiceBox {
+  align-self: flex-start;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  max-width: min(78%, 620px);
+  margin-top: 4px;
+}
+
+.choiceButton {
+  width: 100%;
+
+  padding: 11px 14px;
+
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  background: #ffffff;
+  color: var(--text);
+
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.choiceButton:hover  { background: #f3f4f6; }
+.choiceButton:active { transform: scale(0.98); }
+.choiceButton:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* =========================
+   스크롤 하단 이동 FAB
+========================= */
+#scrollToBottomBtn {
+  position: fixed;
+  bottom: calc(var(--chat-bottom) + 12px);
+  right: 16px;
+  z-index: 200;
+
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--subtext);
+
+  opacity: 0;
+  transform: scale(0.7) translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#scrollToBottomBtn.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+#scrollToBottomBtn:active {
+  transform: scale(0.94);
+}
+
+/* =========================
+   키보드 열림 상태
+========================= */
+body.keyboard-open {
+  --tabbar-space: 0px;
+}
+
+body.keyboard-open #tabBar {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(100% + 20px));
+}
+
+/* =========================
+   탭 바 (토스 스타일)
+========================= */
+#tabBar {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  display: flex;
+  align-items: center;
+
+  background: #ffffff;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+
+  z-index: 350;
+}
+
+.tabItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: var(--tabbar-h);
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #c2c2c2;
+
+  transition: color 0.15s ease;
+}
+
+.tabItem:active {
+  opacity: 0.5;
+}
+
+.tabItem.active {
+  color: #111827;
+}
+
+.tabIcon  { width: 22px; height: 22px; flex-shrink: 0; }
+.tabLabel { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* =========================
+   토스트 알림
+========================= */
+.appToast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 16px;
+  right: 16px;
+  z-index: 600;
+
+  padding: 12px 16px;
+  border-radius: 12px;
+
+  background: rgba(31, 41, 55, 0.95);
+  color: #fff;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  opacity: 1;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.appToast--hide { opacity: 0; }
+
+/* =========================
+   바텀시트 공통
+========================= */
+.bsDim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 400;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.bsDim.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bsSheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.12);
+  z-index: 500;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(0);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.bsSheet.hidden {
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.bsHandle {
+  width: 36px;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  margin: 12px auto 20px;
+  flex-shrink: 0;
+}
+
+.bsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.bsHeader h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.bsActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.bsBtn {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.bsBtn:active { transform: scale(0.98); }
+
+.btnPrimary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btnPrimary:hover { background: var(--primary-hover); }
+
+.btnPrimary:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnDanger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.btnDanger:hover { background: #b91c1c; }
+
+.btnSecondary {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+.btnSecondary:hover { background: #e5e7eb; }
+
+/* =========================
+   타이핑 인디케이터
+========================= */
+.typingIndicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.typingIndicator span {
+  width: 7px;
+  height: 7px;
+  background: var(--subtext);
+  border-radius: 50%;
+  animation: typingDot 1.2s ease-in-out infinite;
+}
+
+.typingIndicator span:nth-child(2) { animation-delay: 0.2s; }
+.typingIndicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingDot {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.85); }
+  30%           { opacity: 1;   transform: scale(1);    }
+}
+
+/* =========================
+   AI 디스클레이머
+========================= */
+.chatDisclaimer {
+  align-self: center;
+  font-size: 10.5px;
+  color: var(--subtext);
+  text-align: center;
+  padding: 12px 0 4px;
+  flex-shrink: 0;
+  overflow-anchor: none;
+}
+
+.formGroup { margin-bottom: 16px; }
+
+.formLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+/* =========================
+   일정 확인 카드
+========================= */
+.confirmScheduleInfo {
+  background: #f9fafb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.confirmScheduleInfo .confirmTitle {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.confirmScheduleInfo .confirmTime {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* =========================
+   색상 스와치
+========================= */
+.colorSwatchRow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.colorSwatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.colorSwatch:hover { transform: scale(1.1); }
+
+.colorSwatch.selected {
+  border-color: #111827;
+  transform: scale(1.15);
+}
+
+/* =========================
+   충돌 일정 라벨 / 구분선
+========================= */
+.conflictLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--subtext);
+  margin-bottom: 4px;
+}
+
+.conflictDivider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
+
+/* 바텀시트 충돌 카드 아이템 */
+.conflictItem {
+  margin-bottom: 16px;
+}
+.conflictItem:last-child {
+  margin-bottom: 0;
+}
+
+/* "새 일정 ● 아침" 한 줄 */
+.conflictItem .confirmTitle {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+.conflictItemLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--subtext);
+}
+
+.conflictItemDot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin: 0 7px;
+  flex-shrink: 0;
+  position: relative;
+  top: -1px;
+}
+
+.conflictItem--new .conflictItemDot { background: #3182F6; }
+.conflictItem--old .conflictItemDot { background: #9CA3AF; }
+.conflictItem .conflictItemDot { background: #3182F6; } /* 추천 일정 등 기본값 */
+
+/* =========================
+   시간 입력 피커
+========================= */
+.timePickerRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.formDateInput {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.formTimeSelect {
+  padding: 8px 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+  background: #fff;
+}
+
+/* =========================
+   튜토리얼 오버레이
+========================= */
+#tutorialOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: all;
+  background: transparent;
+}
+
+#tutorialSpotlight {
+  position: fixed;
+  z-index: 901;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+#tutorialTooltip {
+  position: fixed;
+  z-index: 902;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+#tutorialTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+#tutorialDesc {
+  font-size: 14px;
+  color: var(--subtext);
+  line-height: 1.6;
+  white-space: pre-line;
+  margin-bottom: 20px;
+}
+
+.tutorialActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+#tutorialSkipBtn {
+  background: none;
+  border: none;
+  color: var(--subtext);
+  font-size: 14px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+#tutorialNextBtn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+/* mock 시트 — 튜토리얼 오버레이 위에 표시, 버튼 클릭 차단 */
+#chatConfirmSheet.tutorialMock {
+  z-index: 901 !important;
+  pointer-events: none;
+}
+
+/* 말풍선 화살표 공통 */
+#tutorialTooltip.arrowDown,
+#tutorialTooltip.arrowUp {
+  overflow: visible;
+}
+
+#tutorialTooltip.arrowDown::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-top-color: #fff;
+  border-bottom: none;
+}
+
+#tutorialTooltip.arrowUp::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-bottom-color: #fff;
+  border-top: none;
+}

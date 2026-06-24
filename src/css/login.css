@@ -1,0 +1,301 @@
+/* =========================
+   login.css
+   토스 TDS 스타일 로그인 화면
+   참고: https://toss.design/tds
+========================= */
+
+/* =========================
+   TDS 디자인 토큰
+========================= */
+:root {
+  --toss-blue: #3182F6;
+  --toss-blue-dark: #1B6EED;
+  --toss-blue-tint: #EBF3FE;
+
+  --toss-text-primary: #191F28;
+  --toss-text-secondary: #6B7685;
+  --toss-text-tertiary: #B0B8C1;
+
+  --toss-surface: #FFFFFF;
+  --toss-bg: #F2F4F6;
+  --toss-divider: #E5E8EB;
+
+  --toss-danger: #F04452;
+}
+
+/* =========================
+   로그인 오버레이 (전체화면)
+   - z-index 9999로 기존 콘텐츠 위에 표시
+   - 초기에는 투명(opacity: 0), login-visible 클래스 추가 시 페이드인
+========================= */
+#loginOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--toss-surface);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#loginOverlay.login-visible {
+  opacity: 1;
+}
+
+/* =========================
+   로그인 컨테이너
+   - 세로 3분할: 상단(앱 정보) / 중간(서비스 안내) / 하단(버튼)
+========================= */
+.loginContainer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 24px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
+  box-sizing: border-box;
+}
+
+/* =========================
+   상단 섹션: 앱 아이콘 / 이름 / 설명
+========================= */
+.loginTopSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 64px;
+  padding-bottom: 8px;
+}
+
+/* 앱 아이콘 */
+.loginAppIcon {
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(49, 130, 246, 0.28);
+}
+
+.loginAppIconImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 앱 이름 */
+.loginAppName {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--toss-text-primary);
+  letter-spacing: -0.5px;
+  margin: 0 0 8px;
+}
+
+/* 앱 설명 */
+.loginAppDesc {
+  font-size: 15px;
+  color: var(--toss-text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* =========================
+   중간 섹션: 서비스 특징 안내
+========================= */
+.loginInfoSection {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 0 32px;
+  border-top: 1px solid var(--toss-divider);
+  margin-top: 36px;
+}
+
+.loginInfoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+/* 체크 배지 */
+.loginInfoBadge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--toss-blue-tint);
+  color: var(--toss-blue);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* 안내 텍스트 */
+.loginInfoContent {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.loginInfoContent strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--toss-text-primary);
+  line-height: 1.4;
+}
+
+.loginInfoContent span {
+  font-size: 13px;
+  color: var(--toss-text-secondary);
+  line-height: 1.5;
+}
+
+/* =========================
+   하단 섹션: 로그인 버튼 + 약관
+========================= */
+.loginBottomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+/* =========================
+   토스 로그인 버튼 (TDS Primary Button)
+========================= */
+.tossLoginButton {
+  width: 100%;
+  height: 56px;
+  border: none;
+  border-radius: 14px;
+  background: var(--toss-blue);
+  color: white;
+
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.tossLoginButton:hover {
+  background: var(--toss-blue-dark);
+}
+
+.tossLoginButton:active {
+  background: var(--toss-blue-dark);
+  transform: scale(0.98);
+}
+
+.tossLoginButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 버튼 내 토스 로고 마크 */
+.tossLogoMark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* 로딩 중 텍스트 흐리게 */
+.tossLoginButton--loading .tossLoginBtnText {
+  opacity: 0.7;
+}
+
+/* =========================
+   약관 안내 텍스트
+========================= */
+.loginPolicyNotice {
+  font-size: 12px;
+  color: var(--toss-text-tertiary);
+  text-align: center;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.loginPolicyNotice a {
+  color: var(--toss-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.loginPolicyNotice a:hover {
+  color: var(--toss-text-primary);
+}
+
+/* =========================
+   에러 메시지
+========================= */
+.loginErrorMsg {
+  font-size: 14px;
+  color: var(--toss-danger);
+  text-align: center;
+  margin: 4px 0 0;
+  animation: loginFadeDown 0.2s ease;
+}
+
+@keyframes loginFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================
+   다크모드 대응
+========================= */
+@media (prefers-color-scheme: dark) {
+  #loginOverlay {
+    background: #0E1117;
+  }
+
+  .loginAppName {
+    color: #F2F4F6;
+  }
+
+  .loginAppDesc {
+    color: #8B95A1;
+  }
+
+  .loginInfoSection {
+    border-top-color: #1E2530;
+  }
+
+  .loginInfoContent strong {
+    color: #F2F4F6;
+  }
+
+  .loginInfoContent span {
+    color: #8B95A1;
+  }
+
+  .loginInfoBadge {
+    background: #1B3158;
+    color: #4FA3FF;
+  }
+}
