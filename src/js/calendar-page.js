@@ -49,29 +49,6 @@ function renderApp() {
   });
 }
 
-// 광고 배너 초기화
-function initAdBanner() {
-  if (!TossAds.initialize.isSupported()) return;
-
-  const container = document.getElementById("adBanner");
-
-  TossAds.initialize({
-    callbacks: {
-      onInitialized: () => {
-        TossAds.attachBanner("ait.v2.live.c70c42d2f1e4403e", container, {
-          theme: "auto",
-          tone: "blackAndWhite",
-          variant: "expanded",
-          callbacks: {
-            onNoFill: () => { container.style.display = "none"; },
-            onAdFailedToRender: () => { container.style.display = "none"; },
-          },
-        });
-      },
-      onInitializationFailed: () => { container.style.display = "none"; },
-    },
-  });
-}
 
 export async function initCalendar() {
   // 빈 상태로 먼저 렌더링해 화면을 즉시 표시
@@ -98,7 +75,6 @@ export async function initCalendar() {
   initScheduleModal(renderApp);
 
   // 광고 배너
-  initAdBanner();
 
   // ── 날짜 선택 팝오버 ──────────────────────────────────
   const dpDim = document.getElementById("dpDim");
@@ -172,5 +148,27 @@ export async function initCalendar() {
 
   // 채팅 튜토리얼에서 넘어온 경우 캘린더 튜토리얼 시작
   startCalendarTutorial();
+  initCalendarAdBanner();
+}
+
+function initCalendarAdBanner() {
+  if (!TossAds.initialize.isSupported()) return;
+  const container = document.getElementById("adBanner");
+  TossAds.initialize({
+    callbacks: {
+      onInitialized: () => {
+        TossAds.attachBanner("ait.v2.live.c70c42d2f1e4403e", container, {
+          theme: "auto",
+          tone: "blackAndWhite",
+          variant: "expanded",
+          callbacks: {
+            onNoFill: () => { container.style.display = "none"; },
+            onAdFailedToRender: () => { container.style.display = "none"; },
+          },
+        });
+      },
+      onInitializationFailed: () => { container.style.display = "none"; },
+    },
+  });
 }
 

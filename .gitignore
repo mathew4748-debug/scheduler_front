@@ -4,3 +4,6 @@ dist/
 .env.stg
 .env.local
 .DS_Store
+*.ait
+.claude/
+.granite/

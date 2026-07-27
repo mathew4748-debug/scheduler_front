@@ -170,6 +170,16 @@ export async function sendTimeToBackend(sessionId, startAt, endAt) {
     headers: buildHeaders(),
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`서버 응답 오류: ${response.status}`);
+  if (!response.ok) {
+    // 백엔드가 내려준 사유(예: "시작 시간은 종료 시간보다 빨라야 합니다.")를 사용자에게 보여줄 수 있게 담아요
+    const raw = (await response.text().catch(() => "")).trim();
+    let message = `서버 응답 오류: ${response.status}`;
+    if (raw.startsWith("{")) {
+      try { message = JSON.parse(raw).message || message; } catch { /* JSON 파싱 실패 시 기본 메시지 유지 */ }
+    } else if (raw && raw.length <= 200 && !raw.startsWith("<")) {
+      message = raw;
+    }
+    throw new Error(message);
+  }
   return normalizeSchedulerResponse(await response.json());
 }

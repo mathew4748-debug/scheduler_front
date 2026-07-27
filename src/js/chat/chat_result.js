@@ -3,6 +3,7 @@
 
 import { addMessage, addScheduleCard, addChoiceButtons } from "./chat_renderer.js";
 import { sendDecisionToBackend } from "./chat_service.js";
+import { onConversationEnded } from "../shared/interstitial_ad.js";
 import {
   pendingDecision, setPendingDecision,
   lastChoiceAction, setLastChoiceAction,
@@ -71,6 +72,7 @@ export function handleBackendResult(dom, result) {
       setLastChoiceAction(null);
       setLastDisplayedSchedule(null);
       setConfirmShownEarly(false);
+      onConversationEnded();
     }
     return;
   }

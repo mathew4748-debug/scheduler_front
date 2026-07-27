@@ -6,7 +6,7 @@
   --bg: #f3f4f6;
   --panel: #ffffff;
   --line: #e5e7eb;
-  --text: #111827;
+  --text: #191f28;
   --subtext: #6b7280;
   --primary: #3182F6;
   --primary-hover: #2563eb;
@@ -23,10 +23,13 @@
   --tabbar-h: 56px;
   --tabbar-space: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
 
+  /* 채팅 배너 광고 (상단 고정) */
+  --chat-ad-h: 60px;
+
   /* 입력 바 */
   --input-h: 76px;
   --keyboard-h: 0px;
-  --input-bottom: calc(var(--tabbar-space) + 8px + var(--keyboard-h));
+  --input-bottom: calc(var(--tabbar-space) + var(--keyboard-h));
 
   /* 채팅 영역 하단 = 입력 바 높이 + 입력 바 바텀 오프셋 */
   --chat-bottom: calc(var(--input-h) + var(--input-bottom));
@@ -63,7 +66,7 @@ body.chat-active {
 ========================= */
 #chat {
   position: fixed;
-  top: env(safe-area-inset-top, 0px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--chat-ad-h));
   bottom: var(--chat-bottom);
   left: 0;
   right: 0;
@@ -388,6 +391,34 @@ body.keyboard-open {
   --tabbar-space: 0px;
 }
 
+#chatAdBanner {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--chat-ad-h);
+  z-index: 300;
+  overflow: hidden;
+  background: #fff;
+  border-top: 1px solid #e5e8eb;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+#chatAdBanner::before {
+  content: '광고';
+  position: absolute;
+  bottom: 3px;
+  right: 8px;
+  font-size: 9px;
+  color: #9ca3af;
+  z-index: 1;
+  pointer-events: none;
+}
+
+body.keyboard-open #chatAdBanner {
+  display: none;
+}
+
 body.keyboard-open #tabBar {
   opacity: 0;
   pointer-events: none;
@@ -614,6 +645,7 @@ body.keyboard-open #tabBar {
 }
 
 .formGroup { margin-bottom: 16px; }
+.formGroup.hidden { display: none; }
 
 .formLabel {
   display: block;
@@ -753,6 +785,110 @@ body.keyboard-open #tabBar {
   background: #fff;
 }
 
+/* 아직 시/분을 고르지 않은 상태 — 날짜 필드의 placeholder와 톤을 맞춰요 */
+.formTimeSelect.isEmpty {
+  color: var(--subtext);
+}
+
+/* 시간 입력 시트 커스텀 달력 */
+.calendarPanel {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.calendarPanel.hidden { display: none; }
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendarTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.calendarNavBtn {
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--subtext);
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+
+.calDow {
+  text-align: center;
+  font-size: 12px;
+  color: var(--subtext);
+  padding: 4px 0;
+}
+
+.calDay {
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  display: block;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.calDay.selected {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.calDay.today {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.calDay.today::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* 오늘이면서 선택된 날짜: 배경색과 겹치지 않도록 흰색으로 표시해요 */
+.calDay.today.selected {
+  color: #fff;
+}
+
+.calDay.today.selected::after { background: #fff; }
+
+.formError {
+  color: #dc2626;
+  font-size: 13px;
+  margin: -8px 0 16px;
+}
+
+.calDay:disabled {
+  color: #cbd5e1;
+  cursor: default;
+}
+
 /* =========================
    튜토리얼 오버레이
 ========================= */
@@ -857,4 +993,80 @@ body.keyboard-open #tabBar {
   border: 10px solid transparent;
   border-bottom-color: #fff;
   border-top: none;
+}
+
+/* =========================
+   앱 종료 확인 다이얼로그
+========================= */
+@keyframes exitOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes exitDialogIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.exitConfirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 13vh;
+  animation: exitOverlayIn 0.2s ease forwards;
+}
+
+.exitConfirmOverlay.hidden {
+  display: none;
+}
+
+.exitConfirmDialog {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px 20px 20px;
+  width: calc(100% - 48px);
+  max-width: 340px;
+  animation: exitDialogIn 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.exitConfirmTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #191f28;
+  text-align: center;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+.exitConfirmActions {
+  display: flex;
+  gap: 8px;
+}
+
+.exitCancelBtn {
+  flex: 1;
+  padding: 16px 0;
+  border: none;
+  border-radius: 14px;
+  background: #f2f3f6;
+  color: #191f28;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.exitConfirmBtn {
+  flex: 1;
+  padding: 16px 0;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
 }

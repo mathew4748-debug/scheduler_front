@@ -8,7 +8,7 @@ import { initSentry } from "./shared/sentry.js";
 import { initAnonymousKey } from "./auth/anonymous_key_service.js";
 import { showToast } from "./shared/toast.js";
 import { initChat } from "./main.js";
-import { graniteEvent } from "@apps-in-toss/web-bridge";
+import { graniteEvent, TossAds, closeView } from "@apps-in-toss/web-bridge";
 import { initInterstitialAd } from "./shared/interstitial_ad.js";
 
 initSentry();
@@ -25,7 +25,12 @@ function updateBackHandler(page) {
     removeBackListener();
     removeBackListener = null;
   }
-  if (page === "calendar") {
+  if (page === "chat") {
+    removeBackListener = graniteEvent.addEventListener("backEvent", {
+      onEvent: () => showExitConfirm(),
+      onError: (err) => console.error(err),
+    });
+  } else if (page === "calendar") {
     removeBackListener = graniteEvent.addEventListener("backEvent", {
       onEvent: () => showPage("chat"),
     });
@@ -44,8 +49,43 @@ function showPage(page) {
   document.getElementById("tabChat").classList.toggle("active", page === "chat");
   document.getElementById("tabCalendar").classList.toggle("active", page === "calendar");
   document.body.classList.toggle("chat-active", page === "chat");
+  document.getElementById("chatAdBanner").style.display = page === "chat" ? "" : "none";
   if (page === "policy") window.scrollTo(0, 0);
   updateBackHandler(page);
+}
+
+function showExitConfirm() {
+  const overlay = document.getElementById("exitConfirmOverlay");
+  overlay.classList.remove("hidden");
+
+  document.getElementById("exitCancelBtn").onclick = () => {
+    overlay.classList.add("hidden");
+  };
+  document.getElementById("exitConfirmBtn").onclick = () => {
+    overlay.classList.add("hidden");
+    closeView();
+  };
+}
+
+function initChatAdBanner() {
+  if (!TossAds.initialize.isSupported()) return;
+  const container = document.getElementById("chatAdBanner");
+  TossAds.initialize({
+    callbacks: {
+      onInitialized: () => {
+        TossAds.attachBanner("ait.v2.live.c70c42d2f1e4403e", container, {
+          theme: "auto",
+          tone: "blackAndWhite",
+          variant: "expanded",
+          callbacks: {
+            onNoFill: () => { container.style.display = "none"; },
+            onAdFailedToRender: () => { container.style.display = "none"; },
+          },
+        });
+      },
+      onInitializationFailed: () => { container.style.display = "none"; },
+    },
+  });
 }
 
 async function onCalendarTab() {
@@ -68,6 +108,7 @@ async function init() {
   }
 
   initInterstitialAd();
+  initChatAdBanner();
   showPage("chat");
   await initChat(isNewUser);
 

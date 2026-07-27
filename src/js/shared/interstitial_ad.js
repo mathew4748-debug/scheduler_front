@@ -2,7 +2,7 @@ import { loadFullScreenAd, showFullScreenAd } from "@apps-in-toss/web-bridge";
 
 const AD_GROUP_ID = "ait.v2.live.45a3b4ef9b2c4ae9";
 const STORAGE_KEY = "aiSchedulerAdCount";
-const TRIGGER_COUNT = 3;
+const TRIGGER_COUNT = 5;
 
 let adLoaded = false;
 
@@ -29,7 +29,7 @@ export function initInterstitialAd() {
   loadAd();
 }
 
-export function onScheduleRegistered() {
+export function onConversationEnded() {
   const next = getCount() + 1;
   if (next >= TRIGGER_COUNT) {
     setCount(0);

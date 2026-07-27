@@ -42,7 +42,7 @@ async function registerAnonymousKey(anonymousKey) {
   const response = await fetch(ANONYMOUS_KEY_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ "anonymousKey": anonymousKey }),
+    body: JSON.stringify({ "anonymousKey": anonymousKey }),  //anonymousKey
   });
 
   if (!response.ok && response.status !== 409) {
