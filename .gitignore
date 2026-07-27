@@ -7,3 +7,13 @@ dist/
 *.ait
 .claude/
 .granite/
+CLAUDE.md
+docs/
+package.json
+package-lock.json
+tsconfig.json
+tsconfig.app.json
+tsconfig.node.json
+vite.config.ts
+granite.config.ts
+eslint.config.js
