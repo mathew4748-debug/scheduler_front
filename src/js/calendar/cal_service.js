@@ -24,19 +24,24 @@ function getTimeRange(startAt, endAt) {
   return start;
 }
 
+// "YYYY-MM-DD" 날짜 키에 days일을 더해요
+function addDaysToKey(dateKey, days) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const next = new Date(y, m - 1, d + days);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+}
+
+// startAt~endAt이 여러 날짜에 걸쳐 있으면, 그 사이 모든 날짜에 같은 일정을 등록해요
+// (endAt이 startAt보다 앞서는 등 이상 데이터로 인한 무한 루프 방지를 위해 최대 60일로 제한)
+const MAX_SPAN_DAYS = 60;
+
 export function convertServerJsonToScheduleMap(data) {
   const map = {};
 
   data.forEach((item) => {
     if (!item.startAt) return;
 
-    const dateKey = getDateKey(item.startAt);
-
-    if (!map[dateKey]) {
-      map[dateKey] = [];
-    }
-
-    map[dateKey].push({
+    const schedule = {
       id: item.id,
       title: item.title || "",
       startAt: item.startAt,
@@ -45,7 +50,21 @@ export function convertServerJsonToScheduleMap(data) {
       intent: item.intent || "schedule",
       content: item.content || "",
       time: getTimeRange(item.startAt, item.endAt)
-    });
+    };
+
+    const startKey = getDateKey(item.startAt);
+    const endKey = item.endAt ? getDateKey(item.endAt) : startKey;
+
+    let dateKey = startKey;
+    for (let i = 0; i < MAX_SPAN_DAYS; i++) {
+      if (!map[dateKey]) {
+        map[dateKey] = [];
+      }
+      map[dateKey].push(schedule);
+
+      if (dateKey >= endKey) break;
+      dateKey = addDaysToKey(dateKey, 1);
+    }
   });
 
   return map;
