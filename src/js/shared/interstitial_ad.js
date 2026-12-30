@@ -1,4 +1,4 @@
-import { loadFullScreenAd, showFullScreenAd } from "@apps-in-toss/web-bridge";
+import { loadFullScreenAd, showFullScreenAd } from "@apps-in-toss/web-framework";
 
 const AD_GROUP_ID = "ait.v2.live.45a3b4ef9b2c4ae9";
 const STORAGE_KEY = "aiSchedulerAdCount";

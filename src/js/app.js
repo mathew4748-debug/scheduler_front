@@ -8,8 +8,9 @@ import { initSentry } from "./shared/sentry.js";
 import { initAnonymousKey } from "./auth/anonymous_key_service.js";
 import { showToast } from "./shared/toast.js";
 import { initChat } from "./main.js";
-import { graniteEvent, TossAds, closeView } from "@apps-in-toss/web-bridge";
+import { graniteEvent, TossAds, closeView } from "@apps-in-toss/web-framework";
 import { initInterstitialAd } from "./shared/interstitial_ad.js";
+import { trackBannerImpression } from "./shared/analytics.js";
 
 initSentry();
 
@@ -78,6 +79,7 @@ function initChatAdBanner() {
           tone: "blackAndWhite",
           variant: "expanded",
           callbacks: {
+            onAdImpression: () => trackBannerImpression("chat"),
             onNoFill: () => { container.style.display = "none"; },
             onAdFailedToRender: () => { container.style.display = "none"; },
           },
@@ -94,6 +96,10 @@ async function onCalendarTab() {
     calendarInitialized = true;
     const { initCalendar } = await import("./calendar-page.js");
     await initCalendar();
+  } else {
+    // 채팅에서 추가·변경한 일정을 반영
+    const { refreshCalendar } = await import("./calendar-page.js");
+    await refreshCalendar();
   }
 }
 

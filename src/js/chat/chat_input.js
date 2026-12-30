@@ -6,6 +6,7 @@ import { sendToLLM } from "./chat_service.js";
 import { handleBackendResult } from "./chat_result.js";
 import { initSheets } from "./chat_sheets.js";
 import { pendingDecision } from "./chat_state.js";
+import { trackLlmChatSuccess } from "../shared/analytics.js";
 
 const MAX_LENGTH = 500;
 
@@ -56,6 +57,7 @@ async function callLLM(dom, text) {
   showTypingIndicator(dom);
   try {
     const result = await sendToLLM(text);
+    trackLlmChatSuccess(result.status);
     handleBackendResult(dom, result);
   } catch (error) {
     addErrorWithRetry(dom, () => callLLM(dom, text));

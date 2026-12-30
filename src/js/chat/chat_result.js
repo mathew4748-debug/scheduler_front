@@ -4,6 +4,7 @@
 import { addMessage, addScheduleCard, addChoiceButtons } from "./chat_renderer.js";
 import { sendDecisionToBackend } from "./chat_service.js";
 import { onConversationEnded } from "../shared/interstitial_ad.js";
+import { trackScheduleAdded } from "../shared/analytics.js";
 import {
   pendingDecision, setPendingDecision,
   lastChoiceAction, setLastChoiceAction,
@@ -44,10 +45,12 @@ export function handleBackendResult(dom, result) {
         RESCHEDULE:       "일정이 재설정됐어요",
       };
       const title = TITLE_MAP[lastChoiceAction] ?? "일정이 추가됐어요";
+      const choiceAction = lastChoiceAction;
       setLastChoiceAction(null);
       setLastDisplayedSchedule(null);
       if (!confirmShownEarly) {
         showConfirmSheet(result.schedule, title);
+        trackScheduleAdded("chat", choiceAction);
       }
       setConfirmShownEarly(false);
     } else if (["DELETE", "CANCEL", "RESCHEDULE"].includes(lastChoiceAction)) {
@@ -100,6 +103,7 @@ export function handleBackendResult(dom, result) {
       setConfirmShownEarly(true);
       setPendingConflictData({ status: result.status, message: displayMessage, dom });
       showConfirmSheet(result.schedule, "일정이 대체됐어요");
+      trackScheduleAdded("chat", lastChoiceAction);
       return;
     }
     showConflictSheet(dom, result.status, displayMessage);

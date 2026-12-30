@@ -5,7 +5,7 @@
 // 여기서는 전체를 조립만 한다.
 // --------------------------------------------------
 
-import { TossAds } from "@apps-in-toss/web-bridge";
+import { TossAds } from "@apps-in-toss/web-framework";
 import { calendarState } from "./calendar/cal_state.js";
 import { renderCalendar } from "./calendar/cal_renderer.js";
 import { renderScheduleList } from "./calendar/scheduleList.js";
@@ -18,6 +18,7 @@ import {
   handleScheduleDelete,
 } from "./calendar/scheduleModal.js";
 import { startCalendarTutorial } from "./calendar/tutorial.js";
+import { trackBannerImpression } from "./shared/analytics.js";
 
 
 // 캘린더 페이지에서 사용하는 DOM 요소 모음
@@ -49,6 +50,12 @@ function renderApp() {
   });
 }
 
+
+// 서버에서 일정을 다시 불러와 화면만 갱신
+export async function refreshCalendar() {
+  await loadSchedulesFromApi();
+  renderApp();
+}
 
 export async function initCalendar() {
   // 빈 상태로 먼저 렌더링해 화면을 즉시 표시
@@ -162,6 +169,7 @@ function initCalendarAdBanner() {
           tone: "blackAndWhite",
           variant: "expanded",
           callbacks: {
+            onAdImpression: () => trackBannerImpression("calendar"),
             onNoFill: () => { container.style.display = "none"; },
             onAdFailedToRender: () => { container.style.display = "none"; },
           },

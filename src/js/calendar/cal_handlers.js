@@ -19,11 +19,6 @@ import { loadSchedulesFromApi } from "./cal_service.js";
 
 // 상단 버튼과 새로고침 버튼 이벤트 연결
 export function bindCalendarEvents(dom, renderApp) {
-  // 탭 바 — 채팅으로 이동
-  document.getElementById("tabChat")?.addEventListener("click", () => {
-    window.location.href = "./index.html";
-  });
-
   // 오늘 날짜로 이동
   dom.todayButton.addEventListener("click", () => {
     resetToToday();

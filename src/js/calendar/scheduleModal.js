@@ -19,6 +19,7 @@ import {
   setEventColor,
   getPaletteColors,
 } from "../shared/event_color.js";
+import { trackScheduleAdded } from "../shared/analytics.js";
 
 // 현재 수정 중인 일정 객체 (추가 모드일 때는 null)
 let currentEditingSchedule = null;
@@ -334,6 +335,7 @@ async function handleFormSubmit(e) {
       if (selectedCalColor) setEventColor(currentEditingSchedule.id, selectedCalColor);
     } else {
       const created = await createScheduleDirectly(payload);
+      trackScheduleAdded("manual");
       if (selectedCalColor && created?.id != null) setEventColor(created.id, selectedCalColor);
     }
 
@@ -361,6 +363,7 @@ async function handleFormSubmit(e) {
               if (selectedCalColor) setEventColor(currentEditingSchedule.id, selectedCalColor);
             } else {
               const created = await createScheduleDirectly(payload);
+              trackScheduleAdded("manual");
               if (selectedCalColor && created?.id != null) setEventColor(created.id, selectedCalColor);
             }
             closeFormModal();
