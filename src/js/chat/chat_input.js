@@ -50,7 +50,7 @@ async function sendMessage(dom) {
 
   await callLLM(dom, text);
 
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.chat.scrollTop = 0;
 }
 
 async function callLLM(dom, text) {

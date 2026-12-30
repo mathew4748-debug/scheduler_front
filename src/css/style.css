@@ -72,19 +72,28 @@ body.chat-active {
   right: 0;
 
   overflow-y: auto;
-  /* 브라우저 자동 scroll anchoring 비활성화
-     position: fixed + flex 컨테이너 환경에서 overflow-anchor: auto가
-     신뢰할 수 없어서 JS에서 직접 scrollTop을 보정함 */
+  /* 브라우저 자동 scroll anchoring 비활성화 */
   overflow-anchor: none;
   /* GPU 레이어로 분리 → iOS WebKit의 대량 DOM 삽입 시 전체 리페인트 방지 */
   transform: translateZ(0);
 
+  /* 스크롤 기준점을 맨 아래로 둠 (scrollTop 0 = 맨 아래, 위로 갈수록 음수)
+     위에 이전 대화를 붙여도 보던 위치가 그대로라 JS 보정이 필요 없음 */
+  display: flex;
+  flex-direction: column-reverse;
+
+  background: #ffffff;
+}
+
+#chatList {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 10px;
 
+  /* 대화가 적을 때는 위에서부터 보이도록 */
+  margin-bottom: auto;
   padding: 22px 16px 28px;
-  background: #ffffff;
 }
 
 /* =========================

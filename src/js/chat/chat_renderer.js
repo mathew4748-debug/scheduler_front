@@ -20,7 +20,7 @@ function ensureDisclaimer(chatEl) {
 
 // 타이핑 인디케이터 표시 + 디스클레이머 숨김
 export function showTypingIndicator(dom) {
-  const disclaimer = dom.chat.querySelector(".chatDisclaimer");
+  const disclaimer = dom.list.querySelector(".chatDisclaimer");
   if (disclaimer) disclaimer.style.display = "none";
 
   let indicator = document.getElementById("typingIndicator");
@@ -32,8 +32,8 @@ export function showTypingIndicator(dom) {
       indicator.appendChild(document.createElement("span"));
     }
   }
-  dom.chat.appendChild(indicator);
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.list.appendChild(indicator);
+  dom.chat.scrollTop = 0;
 }
 
 // 타이핑 인디케이터 제거 + 디스클레이머 복원
@@ -41,13 +41,13 @@ export function hideTypingIndicator(dom) {
   const indicator = document.getElementById("typingIndicator");
   if (indicator) indicator.remove();
 
-  const disclaimer = dom.chat.querySelector(".chatDisclaimer");
+  const disclaimer = dom.list.querySelector(".chatDisclaimer");
   if (disclaimer) disclaimer.style.display = "";
 }
 
 // 페이지 초기 상태 세팅
 export function initChatPage(dom) {
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.chat.scrollTop = 0;
 }
 
 // 일반 채팅 메시지 추가
@@ -55,9 +55,9 @@ export function addMessage(dom, text, type) {
   const div = document.createElement("div");
   div.classList.add("message", type);
   div.innerText = text;
-  dom.chat.appendChild(div);
-  ensureDisclaimer(dom.chat);
-  dom.chat.scrollTop = dom.chat.scrollHeight + 100;
+  dom.list.appendChild(div);
+  ensureDisclaimer(dom.list);
+  dom.chat.scrollTop = 0;
 }
 
 // 일정 카드 추가
@@ -75,9 +75,9 @@ export function addScheduleCard(dom, title, time) {
   card.appendChild(document.createElement("br"));
   card.appendChild(timeEl);
 
-  dom.chat.appendChild(card);
-  ensureDisclaimer(dom.chat);
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.list.appendChild(card);
+  ensureDisclaimer(dom.list);
+  dom.chat.scrollTop = 0;
 }
 
 // 오류 버블 + 다시 시도 버튼
@@ -98,9 +98,9 @@ export function addErrorWithRetry(dom, onRetry) {
 
   wrapper.appendChild(text);
   wrapper.appendChild(retryBtn);
-  dom.chat.appendChild(wrapper);
-  ensureDisclaimer(dom.chat);
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.list.appendChild(wrapper);
+  ensureDisclaimer(dom.list);
+  dom.chat.scrollTop = 0;
 }
 
 // 선택 버튼 추가
@@ -121,9 +121,9 @@ export function addChoiceButtons(dom, choices, onSelect) {
     wrapper.appendChild(button);
   });
 
-  dom.chat.appendChild(wrapper);
-  ensureDisclaimer(dom.chat);
-  dom.chat.scrollTop = dom.chat.scrollHeight;
+  dom.list.appendChild(wrapper);
+  ensureDisclaimer(dom.list);
+  dom.chat.scrollTop = 0;
 }
 
 // ─── 히스토리 렌더링 ───────────────────────────────────────
@@ -176,7 +176,7 @@ export function renderHistoryPage(dom, messages, prepend = false) {
   if (!messages || messages.length === 0) return;
 
   if (prepend) {
-    const existingTopSeparator = dom.chat.querySelector(".dateSeparator");
+    const existingTopSeparator = dom.list.querySelector(".dateSeparator");
     const existingTopDate = existingTopSeparator?.dataset.date;
     const lastNewDate = messages[messages.length - 1].createdAt.split("T")[0];
 
@@ -201,12 +201,12 @@ export function renderHistoryPage(dom, messages, prepend = false) {
       fragment.appendChild(div);
     });
 
-    dom.chat.insertBefore(fragment, dom.chat.firstChild);
+    dom.list.insertBefore(fragment, dom.list.firstChild);
 
     if (existingTopDate && lastNewDate === existingTopDate) {
       existingTopSeparator.remove();
     }
-    ensureDisclaimer(dom.chat);
+    ensureDisclaimer(dom.list);
 
   } else {
     let prevDate = null;
@@ -220,23 +220,23 @@ export function renderHistoryPage(dom, messages, prepend = false) {
         const span = document.createElement("span");
         span.textContent = formatDateLabel(dateKey);
         sep.appendChild(span);
-        dom.chat.appendChild(sep);
+        dom.list.appendChild(sep);
         prevDate = dateKey;
       }
       const div = document.createElement("div");
       div.classList.add("message", chat.role === "USER" ? "user" : "bot");
       div.innerText = resolveHistoryMessage(chat.role, chat.message);
-      dom.chat.appendChild(div);
+      dom.list.appendChild(div);
     });
-    ensureDisclaimer(dom.chat);
+    ensureDisclaimer(dom.list);
   }
 }
 
 // 모든 이전 내역을 다 불러왔을 때 상단에 배지 표시
 export function showAllHistoryLoadedBadge(dom) {
-  if (dom.chat.querySelector(".allHistoryLoaded")) return;
+  if (dom.list.querySelector(".allHistoryLoaded")) return;
   const badge = document.createElement("div");
   badge.classList.add("allHistoryLoaded");
   badge.textContent = "처음 대화부터 보고 있어요";
-  dom.chat.insertBefore(badge, dom.chat.firstChild);
+  dom.list.insertBefore(badge, dom.list.firstChild);
 }

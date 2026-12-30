@@ -4,5 +4,6 @@
 export const chatDom = {
   input: document.getElementById("userInput"),
   sendButton: document.getElementById("sendButton"),
-  chat: document.getElementById("chat"),
+  chat: document.getElementById("chat"),     // 스크롤 영역
+  list: document.getElementById("chatList"), // 메시지가 쌓이는 목록
 };

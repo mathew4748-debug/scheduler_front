@@ -16,8 +16,7 @@ import { fetchChatHistoryPaginated } from "./chat/chat_service.js";
 import { startTutorial } from "./chat/tutorial.js";
 
 // 채팅창 상단에서 이 거리(px) 이내로 스크롤하면 이전 내역 로드
-// delta(한 페이지 삽입 높이 ≈ 400~600px)보다 작게 잡아야 cascade가 안 생김
-// → 보정 후 scrollTop = scrollBefore + delta > THRESHOLD → 재트리거 없음
+// 한 페이지 삽입 높이보다 작게 잡아야 cascade가 안 생김
 const SCROLL_LOAD_THRESHOLD = 400;
 
 // 로드 후 이 거리(px) 이상 내려가야 다음 로드 허용 (hysteresis)
@@ -34,7 +33,7 @@ let canLoadMore = true;
 
 // 페이지네이션 상태 관리
 const paginationState = {
-  currentPage: 0,  // 현재까지 로드된 페이지 번호
+  currentPage: -1, // 현재까지 로드된 페이지 번호 (-1: 아직 성공한 페이지 없음)
   isLast: false,   // 더 이상 이전 내역이 없으면 true
   isLoading: false, // 요청 중복 방지 플래그
 };
@@ -73,7 +72,7 @@ async function startApp(isNewUser = false) {
 
   // FAB 클릭 시 맨 아래로 스크롤
   document.getElementById("scrollToBottomBtn")?.addEventListener("click", () => {
-    chatDom.chat.scrollTo({ top: chatDom.chat.scrollHeight, behavior: "smooth" });
+    chatDom.chat.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // 채팅 영역 클릭 시 키보드 숨기기
@@ -105,7 +104,7 @@ async function loadInitialHistory() {
     }
 
     // 최신 메시지가 보이도록 스크롤을 맨 아래로
-    chatDom.chat.scrollTop = chatDom.chat.scrollHeight;
+    chatDom.chat.scrollTop = 0;
   } catch (error) {
     console.error("초기 대화 내역 불러오기 실패:", error);
   }
@@ -113,36 +112,31 @@ async function loadInitialHistory() {
 
 // 이전 내역 페이지 로드 (스크롤 상단 도달 시)
 //
-// 핵심 원칙:
-//  - await 완료 후 스냅샷을 찍어 DOM 변경 전/후 scrollHeight 차이로 scrollTop 보정
-//  - 보정 덕분에 cascade 방지: 새 메시지 삽입 후 scrollTop이 맨 위에서 멀어짐
+// #chat이 column-reverse라 스크롤 위치를 맨 아래 기준으로 재므로,
+// 위에 메시지를 붙여도 보던 위치가 유지된다 (scrollTop 보정 불필요)
 async function loadPreviousHistory() {
   if (paginationState.isLast || paginationState.isLoading) return;
   paginationState.isLoading = true;
-
-  const chat = chatDom.chat;
 
   try {
     const nextPage = paginationState.currentPage + 1;
     const result = await fetchChatHistoryPaginated(nextPage);
 
-    // await 완료 후 스냅샷 — DOM 변경 직전에 찍어야 정확함
-    const scrollBefore = chat.scrollTop;
-    const heightBefore = chat.scrollHeight;
-
     if (!result.empty) renderHistoryPage(chatDom, result.content, true);
     if (result.last) showAllHistoryLoadedBadge(chatDom);
-
-    // 삽입된 높이만큼 scrollTop을 보정
-    // 보정 후 scrollTop > THRESHOLD 이므로 cascade 없음
-    chat.scrollTop = scrollBefore + (chat.scrollHeight - heightBefore);
     lastLoadCompletedAt = Date.now();
 
     paginationState.currentPage = result.number;
     paginationState.isLast = result.last;
 
+    // 붙인 뒤에는 scroll 이벤트가 없으므로, 늘어난 거리로 다음 로드 허용 여부를 바로 갱신
+    handleChatScroll();
+
   } catch (error) {
     console.error("이전 대화 내역 불러오기 실패:", error);
+    // 다시 스크롤하면 재시도할 수 있게 허용 (연속 요청은 cooldown으로 제한)
+    canLoadMore = true;
+    lastLoadCompletedAt = Date.now();
   } finally {
     paginationState.isLoading = false;
   }
@@ -150,22 +144,24 @@ async function loadPreviousHistory() {
 
 // 스크롤 이벤트 핸들러 — 상단 임계값 이내 도달 시 이전 내역 로드 + FAB 표시
 function handleChatScroll() {
-  const scrollTop = chatDom.chat.scrollTop;
+  const chat = chatDom.chat;
+  // column-reverse: scrollTop은 맨 아래가 0, 위로 갈수록 음수
+  const distanceToTop = chat.scrollHeight - chat.clientHeight + chat.scrollTop;
+  const distanceToBottom = -chat.scrollTop;
 
   // hysteresis: 로드 후 충분히 내려가야 다음 로드 허용
-  if (!canLoadMore && scrollTop > SCROLL_RESET_THRESHOLD) {
+  if (!canLoadMore && distanceToTop > SCROLL_RESET_THRESHOLD) {
     canLoadMore = true;
   }
 
   if (canLoadMore
-      && scrollTop < SCROLL_LOAD_THRESHOLD
+      && distanceToTop < SCROLL_LOAD_THRESHOLD
       && Date.now() - lastLoadCompletedAt > LOAD_COOLDOWN_MS) {
     canLoadMore = false;
     loadPreviousHistory();
   }
 
-  const chat = chatDom.chat;
-  const isNearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80;
+  const isNearBottom = distanceToBottom < 80;
   document.getElementById("scrollToBottomBtn")?.classList.toggle("visible", !isNearBottom);
 }
 
